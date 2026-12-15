@@ -29,11 +29,12 @@ func ({{$receiver}} *{{.DomainName}}) IntoWireInput() *{{.WireName}} {
     }
 
     {{range .ArrayFields}}{{$name := toLowerCamelCase .GoName}}
-    var {{$name}}Elements {{.WireType}}
-    for _, {{$loopReceiver := firstLower .GoName}}{{$loopReceiver}} := range {{$receiver}}.{{.GoName}} {
-        {{$name}}Elements = append({{$name}}Elements, {{.ConvertDomainTypeToArrayWireInputType $loopReceiver}})
+    if {{$receiver}}.{{.GoName}} != nil {
+        wire.{{.GoName}} = make({{.WireType}}, len({{$receiver}}.{{.GoName}}))
+        for index, {{$loopReceiver := firstLower .GoName}}{{$loopReceiver}} := range {{$receiver}}.{{.GoName}} {
+            wire.{{.GoName}}[index] = {{.ConvertDomainTypeToArrayWireInputType $loopReceiver}}
+        }
     }
-    wire.{{.GoName}} = {{$name}}Elements
     {{end -}}
     {{range .MapFields templateName}}{{$name := toLowerCamelCase .GoName}}
     {{$name}}Elements := make({{.WireType}})
